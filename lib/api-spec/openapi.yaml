@@ -10,6 +10,10 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: telegram
+    description: Telegram bot connection and sticker publishing
+  - name: stickers
+    description: Animated sticker transformation
 paths:
   /healthz:
     get:
@@ -24,6 +28,81 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /telegram/status:
+    get:
+      operationId: getTelegramStatus
+      tags: [telegram]
+      summary: Check Telegram bot connectivity
+      description: Validates the configured Telegram bot and reports whether it can publish stickers.
+      responses:
+        "200":
+          description: Telegram connection status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TelegramStatus"
+  /stickers/guide:
+    get:
+      operationId: getStickerGuide
+      tags: [stickers]
+      summary: Get supported sticker processing guidance
+      responses:
+        "200":
+          description: Processing guidance
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StickerGuide"
+  /stickers/process:
+    post:
+      operationId: processSticker
+      tags: [stickers]
+      summary: Replace the source mascot in an animated sticker
+      description: Accepts a Telegram animated sticker file and returns the processed sticker as base64.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StickerProcessInput"
+      responses:
+        "200":
+          description: Processed sticker
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProcessedSticker"
+        "400":
+          description: Unsupported or invalid sticker file
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /telegram/upload-pack:
+    post:
+      operationId: uploadStickerPack
+      tags: [telegram]
+      summary: Create a Telegram animated sticker pack
+      description: Creates a new animated sticker set with the processed sticker files.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UploadPackInput"
+      responses:
+        "200":
+          description: Upload result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UploadPackResult"
+        "400":
+          description: Invalid pack details or Telegram rejected the request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
 components:
   schemas:
     HealthStatus:
@@ -33,4 +112,155 @@ components:
           type: string
       required:
         - status
+    TelegramStatus:
+      type: object
+      properties:
+        connected:
+          type: boolean
+        canUpload:
+          type: boolean
+        botName:
+          type: ["string", "null"]
+        botUsername:
+          type: ["string", "null"]
+        message:
+          type: string
+      required:
+        - connected
+        - canUpload
+        - botName
+        - botUsername
+        - message
+    StickerGuide:
+      type: object
+      properties:
+        supportedFormats:
+          type: array
+          items:
+            type: string
+        animationPreserved:
+          type: boolean
+        replacementDescription:
+          type: string
+        maxSizeKb:
+          type: number
+        notes:
+          type: array
+          items:
+            type: string
+      required:
+        - supportedFormats
+        - animationPreserved
+        - replacementDescription
+        - maxSizeKb
+        - notes
+    StickerProcessInput:
+      type: object
+      properties:
+        filename:
+          type: string
+        mimeType:
+          type: string
+        contentBase64:
+          type: string
+      required:
+        - filename
+        - mimeType
+        - contentBase64
+    ProcessedSticker:
+      type: object
+      properties:
+        id:
+          type: string
+        filename:
+          type: string
+        format:
+          type: string
+          enum: [tgs]
+        mimeType:
+          type: string
+        sizeBytes:
+          type: number
+        contentBase64:
+          type: string
+        replacement:
+          type: string
+        animationPreserved:
+          type: boolean
+        sourceLayerRemoved:
+          type: boolean
+        note:
+          type: string
+      required:
+        - id
+        - filename
+        - format
+        - mimeType
+        - sizeBytes
+        - contentBase64
+        - replacement
+        - animationPreserved
+        - sourceLayerRemoved
+        - note
+    StickerUploadInput:
+      type: object
+      properties:
+        filename:
+          type: string
+        contentBase64:
+          type: string
+        mimeType:
+          type: string
+      required:
+        - filename
+        - contentBase64
+        - mimeType
+    UploadPackInput:
+      type: object
+      properties:
+        ownerUserId:
+          type: number
+        shortName:
+          type: string
+          minLength: 1
+        title:
+          type: string
+          minLength: 1
+        stickers:
+          type: array
+          minItems: 1
+          maxItems: 50
+          items:
+            $ref: "#/components/schemas/StickerUploadInput"
+      required:
+        - ownerUserId
+        - shortName
+        - title
+        - stickers
+    UploadPackResult:
+      type: object
+      properties:
+        stickerSetName:
+          type: string
+        stickerSetUrl:
+          type: string
+        uploadedCount:
+          type: number
+        created:
+          type: boolean
+        message:
+          type: string
+      required:
+        - stickerSetName
+        - stickerSetUrl
+        - uploadedCount
+        - created
+        - message
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
 

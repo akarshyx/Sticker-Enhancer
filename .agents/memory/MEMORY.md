@@ -1,0 +1,1 @@
+- [OpenAPI codegen compatibility](codegen-compatibility.md) — keep generated schemas browser-neutral and compatible with the workspace's Zod version.

@@ -1,6 +1,6 @@
-# [Project name]
+# Penguin Sticker Uploader
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+A Telegram animated-sticker repair studio that replaces the original mascot layer with a centered upright penguin and publishes the repaired pack through a configured bot.
 
 ## Run & Operate
 
@@ -22,23 +22,35 @@ _Replace the heading above with the project's name, and this line with one sente
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- `artifacts/sticker-penguin-uploader/src/App.tsx` — the browser workflow for adding, repairing, reviewing, and publishing sticker files
+- `artifacts/api-server/src/lib/sticker-transform.ts` — gzipped Lottie/TGS replacement logic and the no-hands penguin vector
+- `artifacts/api-server/src/routes/stickers.ts` — guide and processing endpoints
+- `artifacts/api-server/src/routes/telegram.ts` — bot status, sticker-set creation, and sticker uploads
+- `lib/api-spec/openapi.yaml` — source of truth for generated API hooks and validation schemas
+- `attached_assets/IMG_8375_1787105092334.jpeg` — supplied penguin reference image used in the studio
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- Sticker bytes are sent as base64 JSON and kept in memory during a repair session; no sticker files are persisted in the database.
+- TGS processing replaces a named mascot layer in place, preserving the surrounding Lottie layers and animation timing.
+- The replacement mascot is vector artwork with no hands or flippers, so it remains transparent and Telegram-native inside the animation.
+- Telegram pack names are normalized and suffixed with the configured bot username to satisfy Telegram's sticker-set naming rules.
 
 ## Product
 
-_Describe the high-level user-facing capabilities of this app once they exist._
+- Checks the configured Telegram bot connection.
+- Accepts up to 50 original `.tgs` animated stickers, processes them in a visible queue, and reports whether the source layer was removed.
+- Collects pack title, pack short name, and Telegram owner user ID before publishing a new animated sticker set.
 
 ## User preferences
 
-_Populate as you build — explicit user instructions worth remembering across sessions._
+- Keep the penguin upright, centered, transparent, and free of hands/flippers in processed stickers.
 
 ## Gotchas
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
+- Telegram animated stickers must be `.tgs` files on a 512 × 512 canvas and no larger than 512 KB each.
+- Telegram requires the numeric owner user ID when creating a new sticker set; the UI intentionally does not guess or prefill it.
+- If the OpenAPI spec changes, run `pnpm --filter @workspace/api-spec run codegen` before typechecking or using generated hooks.
 
 ## Pointers
 

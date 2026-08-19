@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "Penguin Sticker Uploader"
+description = "A Telegram sticker tool that processes animated sticker files, replaces the original mascot with a clean upright penguin, previews the result, and uploads the finished sticker set through a Telegram bot."
+version = "1.0.0"
+id = "artifacts/sticker-penguin-uploader"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 20228
+
+[services.development]
+run = "pnpm --filter @workspace/sticker-penguin-uploader run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/sticker-penguin-uploader", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/sticker-penguin-uploader/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "20228"
+BASE_PATH = "/"
